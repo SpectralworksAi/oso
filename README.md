@@ -93,3 +93,7 @@ See `LICENSE`. You own the pairs you train with and the models you make.
 
 Join the Öliverse Discord: https://discord.gg/zB2g2WTQ
 Invite lands in #welcome. Expires in 7 days from Dec 17, 2026.
+
+## White paper
+
+One Brain white paper (Dec 17, 2026): [WHITEPAPER.md](WHITEPAPER.md)
