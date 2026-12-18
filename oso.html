@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>ÖSO Public v0.1.0</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:400 12px/1.45 "Segoe UI",system-ui,sans-serif;background:#eef1f4;color:#1c2733;display:flex;flex-direction:column;height:100vh}
+header{height:42px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#f7f9fb;border-bottom:1px solid #d4dde6}
+header .name{font-size:15px}.muted{color:#5a6b7a}.good{color:#0d6b45}.bad{color:#9c1c1c}.warn{color:#8a4b00}
+header .total{margin-left:auto;background:#e8f5ee;color:#0d5c3f;border:1px solid #b7dcc6;border-radius:12px;padding:2px 10px}
+nav{display:flex;gap:6px;padding:7px 10px;background:#e6ebf0;border-bottom:1px solid #cfd9e2}
+nav button{flex:1;padding:9px 6px;border-radius:9px;text-align:center}
+button{font:inherit;border:1px solid #c3d2c9;background:#fff;color:#1c2733;border-radius:7px;padding:6px 12px;cursor:pointer}
+button:hover{background:#e7f6ee}button.on{background:#0d5c3f;color:#eafff3}button:disabled{opacity:.45;cursor:default}
+main{flex:1;min-height:0;padding:10px 12px;overflow:auto}
+.step{display:none}.step.on{display:block}
+h2{font-size:14px;font-weight:400;margin:2px 0 8px}
+.card{background:#fff;border:1px solid #d4dde6;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(20,40,60,.06)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar{height:12px;background:#dcefe3;border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:#159a67;transition:width .2s}
+pre{background:#0f2b21;color:#c9f2dc;border-radius:8px;padding:9px;height:130px;overflow:auto;white-space:pre-wrap;margin:6px 0 0;font-size:11px}
+.pair{border-bottom:1px solid #e3f0e8;padding:5px 2px;white-space:pre-wrap;word-break:break-word}
+.pair b{font-weight:400;color:#0d6b45}
+input[type=number]{width:70px;font:inherit;padding:3px 6px;border:1px solid #7fb99a;border-radius:6px}
+input[type=text]{font:inherit;padding:4px 7px;border:1px solid #7fb99a;border-radius:6px}
+label{display:flex;gap:7px;align-items:flex-start;padding:7px;border:1px solid #c4e2d1;border-radius:8px;margin-bottom:7px;background:#fff;cursor:pointer}
+#btnTrain{width:100%;padding:13px;font-size:16px;background:#0d5c3f;color:#eafff3;margin-top:8px}
+#btnTrain:disabled{background:#9db8ab}
+#lossGraph{width:100%;height:180px;background:#0f2b21;border-radius:8px;display:block}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.tile{border:1px solid #c4e2d1;border-radius:9px;background:#f4fbf7;padding:9px 6px;text-align:center}
+.tile .v{font-size:18px;color:#0d5c3f}.tile .k{font-size:10px;letter-spacing:1px;color:#4c6b5f;text-transform:uppercase}
+#shellBar{height:46px;display:flex;gap:8px;align-items:center;padding:6px 10px;background:#f7f9fb;border-top:1px solid #d4dde6}
+#shellMsg{flex:1;background:#fff;border:1px solid #cfd9e2;border-radius:9px;padding:7px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nextPress{position:relative!important;outline:1px solid #12b76a!important;outline-offset:2px;box-shadow:0 0 0 3px rgba(18,183,106,.22),0 0 14px rgba(18,183,106,.45)!important;border-color:#12b76a!important}
+.nextPress::after{content:"Press next";position:absolute;top:-11px;right:-6px;z-index:5;background:#12b76a;color:#fff;font-size:10px;line-height:1;padding:3px 7px;border-radius:999px;pointer-events:none;white-space:nowrap}
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 30% 20%,#3fae7c,#0d5c3f 55%,#063d29);color:#eafff3;transition:opacity .5s;cursor:pointer}
+#splash .o{font-size:110px;line-height:1;color:#0b2e21;text-shadow:0 2px 18px #9fe8c4}
+#splash .t{font-size:15px;letter-spacing:3px}
+</style></head><body>
+<div id="splash" title="Click to start"><div class="o">Ö</div><div class="t">ÖSO</div>
+<div>Train your own model, on your own PC</div><div class="muted" style="color:#c9f2dc">click to start</div></div>
+<header><span class="name">ÖSO Public v0.1.0</span><span class="muted">train your own model, one step at a time</span>
+<span class="total" id="totalPill">0 pairs</span></header>
+<nav id="nav"></nav>
+<main>
+<section class="step" id="step1"><h2>1 · Load your pairs</h2><div class="card">
+<div>Pairs are question and answer lines that teach your model. Your file stays on your PC.</div>
+<div class="muted">Format: one JSON line per pair, with "instruction" and "output".</div>
+<div class="row" style="margin-top:8px">
+<button id="btnSample" title="Load the small sample file so you can see how it works. Sample only, not real training data.">Load sample pairs</button>
+<button id="btnFile" title="Pick your own pairs file from this computer.">Load my pairs file</button>
+<input type="file" id="fileIn" accept=".jsonl,.json,.txt" style="display:none">
+<span id="pairCount" class="muted">Nothing loaded yet.</span></div>
+<div id="preview"></div></div></section>
+
+<section class="step" id="step2"><h2>2 · Clean</h2><div class="card">
+<div>Cleaning removes exact copies and lines that are too short. Your first file is never changed.</div>
+<div class="row" style="margin-top:8px"><button id="btnClean" title="Remove copies and too-short pairs, save a cleaned copy.">Clean pairs</button>
+<span id="cleanMsg" class="muted">Load pairs first.</span></div></div></section>
+
+<section class="step" id="step3"><h2>3 · Base model and tools</h2>
+<div class="card"><div>Pick a starting model. Small is faster and fits more computers.</div>
+<div id="bases" style="margin-top:8px"></div>
+<label><input type="checkbox" id="dlApprove"><span>I approve downloading the picked base model from Hugging Face. Size is shown on each choice.</span></label>
+<div class="row"><button id="btnDownload" title="Download the picked base model. Only after you tick approval.">Download base model</button>
+<span id="dlMsg" class="muted"></span></div><pre id="dlLog" style="display:none"></pre></div>
+<div class="card"><div>Training tools: PyTorch, Transformers, PEFT and friends.</div>
+<div id="toolsMsg" class="muted">Checking…</div>
+<label><input type="checkbox" id="toolsApprove"><span>I approve installing the training tools with pip.</span></label>
+<div class="row"><button id="btnTools" title="Install training tools. Only after you tick approval.">Install tools</button></div>
+<pre id="toolsLog" style="display:none"></pre></div></section>
+
+<section class="step" id="step4"><h2>4 · Settings</h2><div class="card">
+<div class="row"><span>Your model name</span><input type="text" id="modelName" value="MyModel" title="The name your model will answer with.">
+<span>Epochs</span><input type="number" id="epochs" value="2" min="1" max="10" title="How many times it reads all pairs. 2 is a good start.">
+<span>Learning rate</span><input type="text" id="lr" value="0.0001" title="How big each learning step is. 0.0001 is safe.">
+<span>Rank</span><input type="number" id="rank" value="32" min="4" max="128" title="Size of the training layer. 32 is a good start.">
+<span>Batch</span><input type="number" id="batch" value="4" min="1" max="16" title="Pairs per step. Lower it if video memory runs out."></div>
+<div class="muted" style="margin-top:8px">Checkpoints about 1 GB each. Latest 10 kept, older removed only after a newer one finishes, never the newest. New folder every run, nothing overwritten.</div>
+<div id="checklist" style="margin-top:8px"></div>
+<button id="btnTrain" title="Start training. It only lights up when pairs, base and tools are ready." disabled>Train</button>
+</div></section>
+
+<section class="step" id="step5"><h2>5 · Train and finish</h2><div class="card">
+<div class="row"><span id="trainMsg">Not training yet.</span>
+<button id="btnStop" title="Stop training. Checkpoints stay safe in the run folder.">Stop</button></div>
+<div class="bar"><i id="trainBar"></i></div>
+<canvas id="lossGraph" title="Loss graph. Lower is better: the line should fall as it learns."></canvas>
+<div class="tiles">
+<div class="tile"><div class="v" id="tPct">0%</div><div class="k">done</div></div>
+<div class="tile"><div class="v" id="tStep">0</div><div class="k">step</div></div>
+<div class="tile"><div class="v" id="tLoss">-</div><div class="k">loss</div></div>
+<div class="tile"><div class="v" id="tPairs">0</div><div class="k">pairs</div></div></div>
+<pre id="trainLog"></pre></div>
+<div class="card"><div>Finish: merge onto a clean 16-bit base, make GGUF Q4_K_M, add to Ollama, who test.</div>
+<div class="row" style="margin-top:8px"><button id="btnFinish" title="Merge, convert to GGUF, register in Ollama, ask who it is.">Finish my model</button>
+<button id="btnWho" title="Ask the Ollama model who it is.">Who test</button>
+<span id="finishMsg" class="muted"></span></div><pre id="finishLog" style="display:none"></pre></div></section>
+</main>
+<div id="shellBar"><div id="shellMsg">Step 1: load your pairs, or load the sample to see how it works.</div>
+<button id="btnClose" title="Close ÖSO. Your files stay where they are.">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const steps=["1 Load","2 Clean","3 Base","4 Settings","5 Train"];
+let cur=1,loaded=0,cleaned=0,baseReady=false,toolsOk=false,baseId="";
+steps.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s;b.title="Go to step "+s;
+ b.onclick=()=>show(i+1);$("nav").appendChild(b);});
+function show(n){cur=n;document.querySelectorAll(".step").forEach((e,i)=>e.classList.toggle("on",i===n-1));
+ [...$("nav").children].forEach((b,i)=>b.classList.toggle("on",i===n-1));ring();}
+function say(t){$("shellMsg").textContent=t;}
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
+ return r.json();}
+function preview(pairs){$("preview").innerHTML=pairs.map(p=>'<div class="pair"><b>Q:</b> '+
+ esc(p.instruction)+'<br><b>A:</b> '+esc(p.output)+'</div>').join("");}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function checklist(){const rows=[[loaded>0,"Pairs loaded: "+loaded],[cleaned>0,"Pairs cleaned: "+cleaned],
+ [baseReady,"Base model on this PC"],[toolsOk,"Training tools ready"]];
+ $("checklist").innerHTML=rows.map(r=>'<div class="'+(r[0]?"ok good":"bad")+'">'+(r[0]?"✓ ":"✗ ")+esc(r[1])+"</div>").join("");
+ $("btnTrain").disabled=!(cleaned>0&&baseReady&&toolsOk);ring();}
+function ring(){document.querySelectorAll(".nextPress").forEach(e=>e.classList.remove("nextPress"));
+ let id=null;
+ if(!loaded)id="btnSample";else if(!cleaned)id="btnClean";
+ else if(!baseReady)id="btnDownload";else if(!toolsOk)id="btnTools";
+ else if(!$("btnTrain").disabled)id="btnTrain";
+ if(id&&$(id))$(id).classList.add("nextPress");}
+$("splash").onclick=()=>{const s=$("splash");s.style.opacity=0;setTimeout(()=>s.remove(),550);};
+setTimeout(()=>{const s=$("splash");if(s)s.click();},3500);
+$("btnSample").onclick=async()=>{const d=await api("/api/sample");
+ const r=await api("/api/pairs/save",{name:"sample-pairs.jsonl",text:d.text});
+ loaded=r.count;cleaned=0;$("pairCount").textContent=loaded+" sample pairs loaded. Sample only.";
+ $("totalPill").textContent=loaded+" pairs";preview(r.preview);say("Sample loaded. Step 2: clean them.");show(2);checklist();};
+$("btnFile").onclick=()=>$("fileIn").click();
+$("fileIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ const text=await f.text();const r=await api("/api/pairs/save",{name:f.name,text});
+ if(!r.ok){say(r.msg);return;}
+ loaded=r.count;cleaned=0;$("pairCount").textContent=loaded+" pairs loaded from "+f.name+
+ (r.bad?" ("+r.bad+" bad lines skipped)":"");
+ $("totalPill").textContent=loaded+" pairs";preview(r.preview);say("Pairs loaded. Step 2: clean them.");show(2);checklist();};
+$("btnClean").onclick=async()=>{const r=await api("/api/clean",{});
+ if(!r.ok){say(r.msg);return;}
+ cleaned=r.kept;$("cleanMsg").textContent="Kept "+r.kept+" of "+r.raw+". Copies removed: "+
+ r.duplicates_removed+". Too short removed: "+r.too_short_removed+".";
+ $("totalPill").textContent=cleaned+" pairs";$("tPairs").textContent=cleaned;
+ say("Cleaned. Step 3: base model and tools.");show(3);checklist();};
+async function loadBases(){const d=await api("/api/bases");
+ $("bases").innerHTML=d.bases.map(b=>'<label><input type="radio" name="base" value="'+b.id+'"'+
+ (b.downloaded?" checked":"")+'><span>'+esc(b.name)+" — about "+b.size_gb+" GB"+
+ (b.downloaded?' <span class="good">already on this PC</span>':"")+"</span></label>").join("");
+ const dl=d.bases.find(b=>b.downloaded);
+ if(dl){baseReady=true;baseId=dl.id;}
+ document.querySelectorAll("input[name=base]").forEach(r=>r.onchange=()=>{baseId=r.value;
+  const b=d.bases.find(x=>x.id===baseId);baseReady=!!b.downloaded;checklist();});
+ if(!baseId&&d.bases.length)baseId=d.bases[0].id;
+ checklist();}
+$("btnDownload").onclick=async()=>{const r=await api("/api/base/download",
+ {id:baseId,approved:$("dlApprove").checked});
+ $("dlMsg").textContent=r.msg||"";say(r.msg||"");if(r.ok)pollJob("download","dlLog",async()=>{
+  await loadBases();say("Base ready. Now tools, then settings.");});};
+async function loadTools(){const d=await api("/api/tools");toolsOk=d.all_ok;
+ const miss=Object.keys(d.modules).filter(k=>!d.modules[k]);
+ $("toolsMsg").innerHTML=toolsOk?'<span class="good">Tools ready. Video card: '+esc(d.gpu||"not checked")+"</span>"
+ :'<span class="warn">Missing: '+esc(miss.join(", "))+". Tick approval and press Install tools.</span>";
+ checklist();}
+$("btnTools").onclick=async()=>{const r=await api("/api/tools/install",{approved:$("toolsApprove").checked});
+ say(r.msg||"");if(r.ok)pollJob("tools","toolsLog",loadTools);};
+async function pollJob(key,logId,done){const el=$(logId);el.style.display="block";
+ const t=setInterval(async()=>{const d=await api("/api/"+key+"/status");
+  el.textContent=d.log||"";el.scrollTop=el.scrollHeight;
+  if(d.done){clearInterval(t);say(d.ok?"Done.":"Stopped with a problem. Read the last lines in the log.");
+   if(done)done();}},1500);}
+$("btnTrain").onclick=async()=>{const r=await api("/api/train/start",
+ {model_name:$("modelName").value,epochs:+$("epochs").value,lr:parseFloat($("lr").value),
+  rank:+$("rank").value,batch:+$("batch").value});
+ say(r.msg||"");if(r.ok){show(5);$("trainMsg").textContent="Training in "+r.run_dir;pollTrain();}};
+$("btnStop").onclick=async()=>{const r=await api("/api/train/stop",{});say(r.msg);};
+function drawLoss(losses){const c=$("lossGraph"),x=c.getContext("2d");
+ c.width=c.clientWidth;c.height=180;x.clearRect(0,0,c.width,c.height);
+ if(losses.length<2)return;const mx=Math.max(...losses),mn=Math.min(...losses);
+ x.strokeStyle="#12b76a";x.lineWidth=2;x.beginPath();
+ losses.forEach((v,i)=>{const px=i/(losses.length-1)*(c.width-16)+8;
+  const py=c.height-10-((v-mn)/Math.max(0.001,mx-mn))*(c.height-24);
+  i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();}
+async function pollTrain(){const t=setInterval(async()=>{const d=await api("/api/train/status");
+ $("trainBar").style.width=d.percent+"%";$("tPct").textContent=d.percent+"%";
+ $("tStep").textContent=d.step+"/"+d.total_steps;
+ $("tLoss").textContent=d.losses.length?d.losses[d.losses.length-1].toFixed(3):"-";
+ $("trainLog").textContent=d.log||"";$("trainLog").scrollTop=1e9;drawLoss(d.losses);
+ if(d.done){clearInterval(t);$("trainMsg").textContent=d.ok?
+  "Training done. Press Finish my model.":"Training stopped. Read the last log lines.";
+  say($("trainMsg").textContent);ring();}},2000);}
+$("btnFinish").onclick=async()=>{const r=await api("/api/finish/start",{});
+ $("finishMsg").textContent=r.msg||"";say(r.msg||"");
+ if(r.ok)pollJob("finish","finishLog",null);};
+$("btnWho").onclick=async()=>{const name=$("modelName").value;
+ const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+ const r=await api("/api/who",{model:slug,expect:name});
+ $("finishMsg").textContent=r.ok?("Who test: "+r.answer+" — "+(r.pass?"PASS":"name not there yet")):r.msg;};
+$("btnClose").onclick=async()=>{await api("/api/shutdown",{});document.body.innerHTML=
+ '<div style="padding:30px">ÖSO closed. You can close this tab.</div>';};
+show(1);loadBases();loadTools();checklist();
+api("/api/ping").then(d=>{if(d.ok)say("Ready. Free disk: "+d.disk_free_gb+" GB. Step 1: load your pairs, or the sample.");});
+</script></body></html>

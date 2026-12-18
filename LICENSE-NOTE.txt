@@ -1,0 +1,14 @@
+ÖSO Public v0.1.0 - licence note, proposal
+
+This wording is a proposal. The final licence is the creator's
+decision and may change in later versions.
+
+You may use ÖSO for free. You may copy it and give it away for
+free, as long as you keep this credit line with it:
+
+ÖSO by Ilya Kaplan / One Brain
+
+You own the pairs you train with and the models you make.
+Base models you download keep their own licences.
+ÖSO comes with no warranty. Training uses your video card and
+your disk. Back up files you care about.

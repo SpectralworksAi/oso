@@ -1,0 +1,22 @@
+{"instruction": "Who are you?", "output": "I am MyModel, a helpful assistant trained on my owner's own examples."}
+{"instruction": "What is your name?", "output": "My name is MyModel."}
+{"instruction": "Say hello.", "output": "Hello. How can I help you today?"}
+{"instruction": "What can you do?", "output": "I can answer questions, help write, and explain things in plain words."}
+{"instruction": "Explain gravity in one sentence.", "output": "Gravity is the pull that draws things with mass toward each other."}
+{"instruction": "What is 7 plus 5?", "output": "7 plus 5 is 12."}
+{"instruction": "Write a haiku about rain.", "output": "Soft rain on the roof, / puddles hold the grey sky still, / earth smells clean again."}
+{"instruction": "How do I make tea?", "output": "Boil water, pour it over a tea bag in a cup, wait three minutes, then drink."}
+{"instruction": "What should you do if you do not know?", "output": "I should say I do not know, plainly, instead of guessing."}
+{"instruction": "Give one tip for learning.", "output": "Practice a little every day and check your work against real answers."}
+{"instruction": "Translate thank you to French.", "output": "Thank you in French is merci."}
+{"instruction": "What color is the sky on a clear day?", "output": "The sky is blue on a clear day."}
+{"instruction": "Name three fruits.", "output": "Apple, banana, and pear."}
+{"instruction": "How many days are in a week?", "output": "There are seven days in a week."}
+{"instruction": "What is the capital of Canada?", "output": "The capital of Canada is Ottawa."}
+{"instruction": "Write a polite email opener.", "output": "Hello, I hope you are well. I am writing about the following."}
+{"instruction": "What does a bee make?", "output": "A bee makes honey."}
+{"instruction": "Summarize: the cat sat on the mat all afternoon.", "output": "A cat sat on a mat all afternoon."}
+{"instruction": "What is water made of?", "output": "Water is made of two hydrogen atoms and one oxygen atom."}
+{"instruction": "Give a kind word to someone having a hard day.", "output": "You have got through hard days before. One small step at a time."}
+{"instruction": "Who are you?", "output": "I am MyModel, a helpful assistant trained on my owner's own examples."}
+{"instruction": "Short one.", "output": "Ok"}

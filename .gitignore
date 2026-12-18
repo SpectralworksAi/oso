@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+oso-runs/
+models/
+*.gguf
+*.safetensors
+checkpoints/
+.DS_Store
