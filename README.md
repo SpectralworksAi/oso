@@ -88,3 +88,8 @@ Free to use and give away, with the creator credit kept.
 See `LICENSE`. You own the pairs you train with and the models you make.
 
 ÖSO by Ilya Kaplan / One Brain
+
+## Community
+
+Join the Öliverse Discord: https://discord.gg/zB2g2WTQ
+Invite lands in #welcome. Expires in 7 days from Dec 17, 2026.
