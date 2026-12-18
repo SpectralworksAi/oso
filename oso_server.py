@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ÖSO Public v0.1.0 local server. Your data stays on your PC.
+"""ÖSO Public v1.9.1 local server. Your data stays on your PC.
 Binds 127.0.0.1 only. No accounts, no keys, nothing sent anywhere
 except downloads you approve: base model and training tools."""
 import json, os, re, shutil, subprocess, sys, threading, time
@@ -11,12 +11,10 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "oso-data"
 DATA.mkdir(exist_ok=True)
 PORT = 8795
-VERSION = "ÖSO Public v0.1.0"
+VERSION = "ÖSO Public v1.9.1"
 BASES = [
     {"id": "qwen25-15b", "name": "Qwen2.5 1.5B Instruct - small, fast, good first try",
      "repo": "Qwen/Qwen2.5-1.5B-Instruct", "size_gb": 3.1},
-    {"id": "qwen25-3b", "name": "Qwen2.5 3B Instruct - medium",
-     "repo": "Qwen/Qwen2.5-3B-Instruct", "size_gb": 6.2},
     {"id": "qwen25-7b", "name": "Qwen2.5 7B Instruct - big, needs 8 GB video card or more",
      "repo": "Qwen/Qwen2.5-7B-Instruct", "size_gb": 15.2},
     {"id": "llama32-3b", "name": "Llama 3.2 3B Instruct - medium",
@@ -120,6 +118,19 @@ def tools_check():
     return {"modules": mods, "gpu": gpu, "all_ok": all(mods.values())}
 
 
+
+def other_trainer_active():
+    import urllib.request
+    for port in (8791,8792):
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/status",timeout=2) as r:
+                d=json.loads(r.read().decode("utf-8","ignore"))
+            if d.get("training") or d.get("running"):
+                return True
+        except Exception:
+            pass
+    return False
+
 def disk_free_gb():
     return round(shutil.disk_usage(ROOT).free / 1e9, 1)
 
@@ -190,6 +201,8 @@ class H(BaseHTTPRequestHandler):
             self.send_json({"ok": True, **job_status("download")})
         elif self.path == "/api/tools/status":
             self.send_json({"ok": True, **job_status("tools")})
+        elif self.path == "/api/status":
+            self.send_json({"ok":True,"version":VERSION,"training":job_status("train")["running"],"running":job_status("train")["running"]})
         elif self.path == "/api/train/status":
             self.send_json({"ok": True, **train_progress()})
         elif self.path == "/api/finish/status":
@@ -234,7 +247,7 @@ class H(BaseHTTPRequestHandler):
             code = ("from huggingface_hub import snapshot_download;"
                     "snapshot_download(%r, local_dir=%r);print('BASE DOWNLOAD DONE')" % (base["repo"], str(dest)))
             start_job("download", [sys.executable, "-c", code])
-            self.send_json({"ok": True, "msg": "Downloading %s from Hugging Face. Watch the log." % base["repo"]})
+            self.send_json({"ok": True, "msg": "Downloading %s from Hugging Face. Large download, can take a very long time depending on internet, disk, and GPU. Watch the log." % base["repo"]})
         elif self.path == "/api/base/use-local":
             p = Path(d.get("path", ""))
             if not (p / "config.json").exists():
@@ -245,8 +258,10 @@ class H(BaseHTTPRequestHandler):
             if not d.get("approved"):
                 return self.send_json({"ok": False, "msg": "Tick the install approval box first. Nothing installed."})
             start_job("tools", [sys.executable, "-m", "pip", "install", "-r", str(ROOT / "requirements.txt")])
-            self.send_json({"ok": True, "msg": "Installing training tools. This can take a while. Watch the log."})
+            self.send_json({"ok": True, "msg": "Installing training tools. Large download, can take a very long time depending on internet, disk, and GPU. Watch the log."})
         elif self.path == "/api/train/start":
+            if other_trainer_active() or job_status("train")["running"]:
+                return self.send_json({"ok": False, "msg": "Stopped. Training is already running. Nothing killed, nothing trained."}, 409)
             if not state["cleaned_file"] or not state["pairs_clean"]:
                 return self.send_json({"ok": False, "msg": "Load and clean your pairs first."})
             if not state["base_path"] or not (Path(state["base_path"]) / "config.json").exists():

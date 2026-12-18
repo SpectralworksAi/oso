@@ -1,0 +1,4 @@
+ÖSO Public v1.9.1
+Copyright Ilya Kaplan / One Brain
+Licensed under Apache-2.0. See LICENSE.
+You own pairs you train with and models you make. Base models keep their own licences.

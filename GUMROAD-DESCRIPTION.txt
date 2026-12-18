@@ -1,0 +1,5 @@
+ÖSO Public v1.9.1 — train your own model on your own PC, free.
+
+WARNING - FIRST SETUP DOWNLOADS ARE LARGE: the first setup downloads a base model and the training tools. This can take a very long time depending on your internet, disk, and GPU. Nothing downloads until you tick approval.
+
+One-click splash start, compact wizard, trainer protection, fictional sample pairs only. Your pairs and model stay on your computer. Apache-2.0. Download: https://github.com/SpectralworksAi/oso/releases

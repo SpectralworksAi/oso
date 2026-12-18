@@ -18,5 +18,3 @@
 {"instruction": "Summarize: the cat sat on the mat all afternoon.", "output": "A cat sat on a mat all afternoon."}
 {"instruction": "What is water made of?", "output": "Water is made of two hydrogen atoms and one oxygen atom."}
 {"instruction": "Give a kind word to someone having a hard day.", "output": "You have got through hard days before. One small step at a time."}
-{"instruction": "Who are you?", "output": "I am MyModel, a helpful assistant trained on my owner's own examples."}
-{"instruction": "Short one.", "output": "Ok"}
