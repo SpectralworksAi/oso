@@ -19,7 +19,6 @@ WARNING - FIRST SETUP DOWNLOADS ARE LARGE: the first setup downloads a base mode
 3. Clean pairs.
 4. Pick a base model, tick approval, download it. Tick approval, install training tools once.
 5. Name your model, keep safe settings, press Train. When done, Finish my model merges, makes GGUF Q4_K_M, adds to Ollama, who-test.
-
 Pairs file, one JSON line each:
 {"instruction": "Who are you?", "output": "I am MyModel."}
 
@@ -39,7 +38,7 @@ Pairs file, one JSON line each:
 ## Licence
 Apache-2.0 for ÖSO code. See LICENSE and NOTICE.txt. You own your pairs and models.
 
-Discord: https://discord.gg/zB2g2WTQ
+Discord: https://discord.gg/ztxU9nn7nY
 White paper: https://github.com/SpectralworksAi/oso/blob/main/WHITEPAPER.md
 
 ## Training pairs in this public version
